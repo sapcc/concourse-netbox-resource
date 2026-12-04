@@ -1,5 +1,5 @@
 ARG BUILDER_NAME="golang"
-ARG BUILDER_VERSION="1.25.0-bookworm"
+ARG BUILDER_VERSION="1.26.11-trixie"
 ARG BASE_NAME="gcr.io/distroless/static-debian13"
 ARG BASE_VERSION="latest"
 ARG GIT_COMMIT="undefined"
