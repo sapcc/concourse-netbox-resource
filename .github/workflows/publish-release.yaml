@@ -84,7 +84,7 @@ jobs:
         with:
           context: '.'
           build-args: |
-             BUILDER_VERSION=${{ env.GO_VERSION }}-bookworm
+             BUILDER_VERSION=${{ env.GO_VERSION }}-trixie
              GIT_COMMIT=${{ env.GIT_COMMIT }}
              GIT_TAG=${{ env.GIT_TAG }}
              BUILD_DATE=${{ env.BUILD_DATE }}
