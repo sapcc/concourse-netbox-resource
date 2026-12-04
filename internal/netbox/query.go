@@ -37,7 +37,7 @@ func Query(input concourse.Input, ctx context.Context) ([]concourse.Version, err
 	lastUpdatedGte = &parsedTime
 
 	// Determine parallelism - default to 1 if not specified
-	parallelQueries := getParallelQueries(input.Source.ParallelQueries)
+	parallelQueries := max(input.Source.ParallelQueries, 1)
 
 	// First fetch site regions - this is fast and gives us region list
 	siteRegionCache, err = fetchSiteRegions(client, netboxFilter, ctx)
@@ -81,12 +81,6 @@ func Query(input concourse.Input, ctx context.Context) ([]concourse.Version, err
 		return nil, fmt.Errorf("error during device details query: %w", err)
 	}
 	return output, nil
-}
-
-// getParallelQueries returns the number of parallel queries to use.
-// Defaults to 1 if not specified or invalid.
-func getParallelQueries(configured int) int {
-	return max(configured, 1)
 }
 
 func useChangelog(input concourse.Input) bool {
