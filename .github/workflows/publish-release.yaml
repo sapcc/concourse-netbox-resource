@@ -13,7 +13,7 @@ jobs:
       packages: 'write'
     steps:
       - name: 'checkout code'
-        uses: 'actions/checkout@v5.0.1'
+        uses: 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' # v7.0.1
         with:
           fetch-depth: 0
       - name: 'install mdq'
@@ -22,7 +22,9 @@ jobs:
           #!/usr/bin/env bash
           set -euo pipefail
 
-          curl -LO https://github.com/yshavit/mdq/releases/download/v0.9.0/mdq-linux-x64.tar.gz
+          MDQ_SHA256="de00a4dcbfb4cc2f59152b52ae774702343fdc82e6cd4f87a2a40c7be09935d7"
+          curl -LO https://github.com/yshavit/mdq/releases/download/v0.10.0/mdq-linux-x64.tar.gz
+          echo "${MDQ_SHA256}  mdq-linux-x64.tar.gz" | sha256sum -c -
           tar -xf mdq-linux-x64.tar.gz
           rm mdq-linux-x64.tar.gz
       - name: 'populate env vars'
@@ -61,18 +63,18 @@ jobs:
             exit 1
           fi
       - name: 'setup go'
-        uses: 'actions/setup-go@v6.2.0'
+        uses: 'actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5' # v7.1.0
         with:
           go-version: "${{ env.GO_VERSION }}"
       - name: 'container registry login'
-        uses: 'docker/login-action@v3.7.0'
+        uses: 'docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550' # v4.8.0
         with:
           password: "${{ secrets.GITHUB_TOKEN }}"
           registry: 'ghcr.io'
           username: "${{ github.actor }}"
       - name: 'fetch metadata for the image build'
         id: 'meta'
-        uses: 'docker/metadata-action@v5.10.0'
+        uses: 'docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302' # v6.2.0
         with:
           images: "ghcr.io/${{ github.repository }}"
           tags: |
@@ -80,11 +82,11 @@ jobs:
             type=raw,value=release
             type=raw,value=latest
       - name: 'build and push image'
-        uses: 'docker/build-push-action@v6.19.2'
+        uses: 'docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc' # v7.4.0
         with:
           context: '.'
           build-args: |
-             BUILDER_VERSION=${{ env.GO_VERSION }}-bookworm
+             BUILDER_VERSION=${{ env.GO_VERSION }}-trixie
              GIT_COMMIT=${{ env.GIT_COMMIT }}
              GIT_TAG=${{ env.GIT_TAG }}
              BUILD_DATE=${{ env.BUILD_DATE }}
@@ -102,7 +104,7 @@ jobs:
           echo '- `docker pull ghcr.io/sapcc/concourse-netbox-resource:${{ env.GIT_TAG }}`' >>changeLogForRelease.md
           ./mdq '# "'"${GIT_TAG}"'"' changeLogForRelease.md
       - name: 'create release'
-        uses: 'ncipollo/release-action@v1.20.0'
+        uses: 'ncipollo/release-action@339a81892b84b4eeb0f6e744e4574d79d0d9b8dd' # v1.21.0
         with:
           name: concourse-netbox-resource-${{ env.GIT_TAG }}
           bodyFile: 'changeLogForRelease.md'

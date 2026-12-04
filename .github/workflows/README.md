@@ -187,13 +187,13 @@ The complete release process follows this flow:
 ## Dependencies
 
 - **Actions Used:**
-  - `actions/checkout@v5.0.1` - Code checkout
-  - `actions/setup-go@v6.2.0` - Go environment setup
-  - `golangci/golangci-lint-action@v8.0.0` - Static analysis
-  - `docker/login-action@v3.7.0` - Container registry authentication
-  - `docker/metadata-action@v5.10.0` - Docker metadata generation
-  - `docker/build-push-action@v6.19.2` - Container building and pushing
-  - `ncipollo/release-action@v1.20.0` - GitHub release creation
+  - `actions/checkout@v7.0.1` - Code checkout
+  - `actions/setup-go@v7.1.0` - Go environment setup
+  - `golangci/golangci-lint-action@v9.3.0` - Static analysis
+  - `docker/login-action@v4.8.0` - Container registry authentication
+  - `docker/metadata-action@v6.2.0` - Docker metadata generation
+  - `docker/build-push-action@v7.4.0` - Container building and pushing
+  - `ncipollo/release-action@v1.21.0` - GitHub release creation
 
 - **External Tools:**
   - [golangci-lint](https://github.com/golangci/golangci-lint) for static code analysis
