@@ -32,6 +32,7 @@ func getReferenceTime(input concourse.Input) (time.Time, error) {
 }
 
 func getTimestamps(device any, input concourse.Input, fallbackReferenceTime *time.Time) (*time.Time, time.Time, error) {
+	var lastUpdatedTime *time.Time
 	switch device := device.(type) {
 	case netbox.DeviceWithConfigContext:
 		lastUpdatedTime = device.LastUpdated.Get()
@@ -42,15 +43,15 @@ func getTimestamps(device any, input concourse.Input, fallbackReferenceTime *tim
 	}
 
 	// Get reference time from input, or use fallback if not provided
+	var referenceTime time.Time
 	if input.Version.LastUpdated != "" {
+		var err error
 		referenceTime, err = getReferenceTime(input)
 		if err != nil {
 			return &time.Time{}, time.Time{}, fmt.Errorf("error parsing netbox lastupdated timestamp because of: %w", err)
 		}
 	} else if fallbackReferenceTime != nil {
 		referenceTime = *fallbackReferenceTime
-	} else {
-		referenceTime = time.Time{}
 	}
 
 	return lastUpdatedTime, referenceTime, nil

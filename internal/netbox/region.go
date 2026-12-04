@@ -3,6 +3,8 @@ package netbox
 import (
 	"context"
 	"fmt"
+	"maps"
+	"slices"
 
 	"github.com/netbox-community/go-netbox/v4"
 	"github.com/sapcc/concourse-netbox-resource/internal/filter"
@@ -22,11 +24,7 @@ func getUniqueRegions(cache map[int32]string, netboxFilter filter.NetboxObject) 
 		}
 	}
 
-	regions := make([]string, 0, len(regionSet))
-	for region := range regionSet {
-		regions = append(regions, region)
-	}
-	return regions
+	return slices.Collect(maps.Keys(regionSet))
 }
 
 func fetchSiteRegions(client *netbox.APIClient, netboxFilter filter.NetboxObject, ctx context.Context) (map[int32]string, error) {
@@ -59,14 +57,4 @@ func fetchSiteRegions(client *netbox.APIClient, netboxFilter filter.NetboxObject
 		offset += limit
 	}
 	return cache, nil
-}
-
-func getSiteRegion(siteId int32) string {
-	if siteRegionCache == nil {
-		return ""
-	}
-	if region, ok := siteRegionCache[siteId]; ok {
-		return region
-	}
-	return ""
 }

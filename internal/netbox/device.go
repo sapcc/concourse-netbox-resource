@@ -161,7 +161,7 @@ func fetchDetailsFromDeviceList(input concourse.Input, deviceList []netbox.Devic
 }
 
 func populateDeviceDetails(name string, input concourse.Input, device netbox.DeviceWithConfigContext, fallbackReferenceTime *time.Time, ctx context.Context) ([]concourse.Version, error) {
-	lastUpdatedTime, referenceTime, err = getTimestamps(device, input, fallbackReferenceTime)
+	lastUpdatedTime, referenceTime, err := getTimestamps(device, input, fallbackReferenceTime)
 	if err != nil {
 		return nil, fmt.Errorf("error parsing netbox timestamps because of: %w", err)
 	}
@@ -171,9 +171,11 @@ func populateDeviceDetails(name string, input concourse.Input, device netbox.Dev
 		if input.Source.Filter.GetConfigContext != nil && *input.Source.Filter.GetConfigContext {
 			if device.HasConfigContext() {
 				configContextData := device.GetConfigContext()
-				if configContextBytes, err := json.Marshal(configContextData); err == nil {
-					configContext = string(configContextBytes)
+				configContextBytes, err := json.Marshal(configContextData)
+				if err != nil {
+					return nil, fmt.Errorf("error marshaling config context for device %d: %w", device.Id, err)
 				}
+				configContext = string(configContextBytes)
 			}
 		}
 
@@ -182,7 +184,7 @@ func populateDeviceDetails(name string, input concourse.Input, device netbox.Dev
 			displayUrl = *device.DisplayUrl
 		}
 
-		deviceRegion := getSiteRegion(device.Site.GetId())
+		deviceRegion := siteRegionCache[device.Site.GetId()]
 		deviceTags := getDeviceTags(device)
 
 		output = append(output, concourse.Version{

@@ -1,7 +1,6 @@
 package netbox
 
 import (
-	"context"
 	"encoding/json"
 	"fmt"
 	"testing"
@@ -14,10 +13,11 @@ import (
 )
 
 var (
-	currentTime time.Time
-	updatedTime netbox.NullableTime
-	role        netbox.BriefDeviceRole
-	device      *netbox.DeviceWithConfigContext = netbox.NewDeviceWithConfigContextWithDefaults()
+	currentTime   time.Time
+	referenceTime time.Time
+	updatedTime   netbox.NullableTime
+	role          netbox.BriefDeviceRole
+	device        *netbox.DeviceWithConfigContext = netbox.NewDeviceWithConfigContextWithDefaults()
 )
 
 func TestConfigContextParsing(t *testing.T) {
@@ -77,7 +77,7 @@ func TestConfigContextParsing(t *testing.T) {
 			}
 
 			currentDevice := *device
-			result, err := populateDeviceDetails(helper.DeviceName, input, currentDevice, nil, context.Background())
+			result, err := populateDeviceDetails(helper.DeviceName, input, currentDevice, nil, t.Context())
 			if err != nil {
 				t.Fatalf("Error in populateDeviceDetails: %v", err)
 			}

@@ -114,7 +114,7 @@ func runBulkInterfaceQuery(client *netbox.APIClient, netboxFilter filter.NetboxO
 func populateInterfaceDetails(name string, input concourse.Input, device netbox.DeviceWithConfigContext, interfaceList []netbox.Interface, fallbackReferenceTime *time.Time, ctx context.Context) ([]concourse.Version, error) {
 	for _, iface := range interfaceList {
 		// Use the interface's last_updated timestamp, not the device's
-		lastUpdatedTime, referenceTime, err = getTimestamps(iface, input, fallbackReferenceTime)
+		lastUpdatedTime, referenceTime, err := getTimestamps(iface, input, fallbackReferenceTime)
 		if err != nil {
 			return nil, fmt.Errorf("error parsing netbox timestamps because of: %w", err)
 		}
@@ -124,9 +124,11 @@ func populateInterfaceDetails(name string, input concourse.Input, device netbox.
 			if input.Source.Filter.GetConfigContext != nil && *input.Source.Filter.GetConfigContext {
 				if device.HasConfigContext() {
 					configContextData := device.GetConfigContext()
-					if configContextBytes, err := json.Marshal(configContextData); err == nil {
-						configContext = string(configContextBytes)
+					configContextBytes, err := json.Marshal(configContextData)
+					if err != nil {
+						return nil, fmt.Errorf("error marshaling config context for device %d: %w", device.Id, err)
 					}
+					configContext = string(configContextBytes)
 				}
 			}
 
@@ -140,7 +142,7 @@ func populateInterfaceDetails(name string, input concourse.Input, device netbox.
 				interfaceDisplayUrl = *iface.DisplayUrl
 			}
 
-			deviceRegion := getSiteRegion(device.Site.GetId())
+			deviceRegion := siteRegionCache[device.Site.GetId()]
 			deviceTags := getDeviceTags(device)
 
 			output = append(output, concourse.Version{

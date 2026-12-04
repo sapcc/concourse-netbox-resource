@@ -6,11 +6,11 @@ import (
 
 type Input struct {
 	Source  Source  `json:"source"`
-	Version Version `json:"version,omitempty"`
+	Version Version `json:"version"`
 }
 
 type Output struct {
-	Version  Version    `json:"version,omitempty"`
+	Version  Version    `json:"version"`
 	Metadata []Metadata `json:"metadata,omitempty"`
 }
 

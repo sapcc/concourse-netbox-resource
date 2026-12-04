@@ -13,8 +13,6 @@ import (
 var (
 	client          *netbox.APIClient
 	netboxFilter    filter.NetboxObject
-	lastUpdatedTime *time.Time
-	referenceTime   time.Time
 	output          []concourse.Version
 	err             error
 	siteRegionCache map[int32]string
@@ -88,10 +86,7 @@ func Query(input concourse.Input, ctx context.Context) ([]concourse.Version, err
 // getParallelQueries returns the number of parallel queries to use.
 // Defaults to 1 if not specified or invalid.
 func getParallelQueries(configured int) int {
-	if configured <= 0 {
-		return 1
-	}
-	return configured
+	return max(configured, 1)
 }
 
 func useChangelog(input concourse.Input) bool {
